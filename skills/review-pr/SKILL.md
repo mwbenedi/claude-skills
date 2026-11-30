@@ -24,10 +24,16 @@ I'll say which findings to include (for example "1, 2, 5" or "all") and possibly
 - **Line comments.** Post one review through the API, so it is a single notification with every comment anchored to the head commit:
   `gh api -X POST repos/{owner}/{repo}/pulls/<n>/reviews --input payload.json` with `commit_id` (the PR's `headRefOid`), `event`, `body`, and `comments: [{path, line, side: "RIGHT", body}]`. Build the payload with a script (for example Python `json.dump`) written to the scratchpad, not hand-escaped shell. For a range, add `start_line`.
 - **A comment can only anchor to a line in the diff.** Put findings about unchanged lines or files outside the PR in the review `body`, with their `file:line`.
-- **One finding that spans several spots** becomes one comment per spot, each self-contained.
+- **One finding that spans several spots** gets the full comment at the first spot. Each other spot gets a one-line pointer, such as "Same issue as in `foo.rb`: also needs the nil guard."
 - **A general comment**, if I ask for one instead: `gh pr review <n> --comment --body-file <file>`.
 - **Event.** Use `COMMENT` unless I explicitly say approve or request changes.
-- **Write for the author, not for me.** Keep each comment self-contained: say what is wrong, the failure scenario, and a suggested fix. Cite the server or other code being compared by symbol name. Be direct and collegial, and mark latent issues as latent. Phrase it as a question when you're unsure whether something is intended. Before posting, tell me in one line who the comments are written for.
+- **Write for the author, not for me, and keep it short.** Aim for one to three sentences per comment: what is wrong, the failure scenario in a clause, and the fix.
+  - State the problem and propose the fix. Nothing else. No praise or thanks ("Nice job", "Thanks for this", "Great catch"), no preamble like "I noticed that…", no restating what the code does, and no closing pleasantries. This applies to the review `body` too.
+  - When the fix is a few lines, show it rather than describe it. Use a GitHub ```` ```suggestion ```` block when it replaces exactly the commented lines, otherwise a short code snippet.
+  - Leave out severity reasoning, the method's checklist and the "checked and found correct" list. Those are for me, not the author.
+  - Cite the code being compared by symbol name. Mark latent issues as latent in a few words. Phrase it as a question when you're unsure whether something is intended. Stay direct and neutral.
+  - Keep the review `body` to a line or two, plus one bullet per finding that couldn't anchor to a diff line. Don't summarize the PR or repeat the line comments.
+  - Before posting, tell me in one line who the comments are written for.
 - **Verify after posting.** List the review's comments (`gh api repos/{owner}/{repo}/pulls/<n>/comments`, filtered by `pull_request_review_id`) to confirm each one landed on the intended line. Report the review URL and a table of finding → file:line.
 
 ## Gotchas
