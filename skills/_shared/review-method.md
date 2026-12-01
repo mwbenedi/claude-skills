@@ -4,7 +4,7 @@ Shared by the `review-mine` and `review-pr` skills. It covers how to find and ve
 
 ## The bar
 
-Ask of every change: is it idiomatic, correct, concise, clear, consistent, well-factored, well-tested and well-typed? Are all prose and comments high-value, high-signal, low-verbosity and free of external ticket IDs? Are the tests proportionate to the change, valuable, non-tautological, performant and minimally overlapping, and do they extend existing tests where they can? Is the approach maintainable, delightful and anxiety-reducing for end users and developers alike? Does it follow all of our ADRs? The focus areas below break this question into checks.
+Ask of every change: is it idiomatic, correct, concise, clear, consistent, well-factored, well-tested and well-typed? Are all prose and comments high-value, high-signal, low-verbosity and free of external ticket IDs? Are the tests proportionate to the change, valuable, non-tautological, performant and minimally overlapping, and do they extend existing tests where they can? Is the approach maintainable, delightful and anxiety-reducing for end users and developers alike? Does it follow all of our ADRs? Does every new table or data store earn its place over the existing ones? The focus areas below break this question into checks.
 
 ## Scope
 
@@ -34,11 +34,20 @@ Unless the user names other focus areas, cover all of these:
    For each test finding, name the tests involved and say whether to remove, merge, fold into an existing test, or speed them up. When suggesting a merge or a fold, name the target test and sketch the combined test or the added assertion in a line or two.
 8. **Conventions and ADRs.** The change contradicts a written convention (`CLAUDE.md`, architecture docs, convention tests) or an accepted ADR. Name the ADR or doc and the rule. If the change makes a decision that deserves an ADR and doesn't add one, say so.
 9. **Maintainability and experience.** Would the next developer change this with confidence, and would an end user trust what they see? Flag surprising behavior, silent failures, error messages that don't say what to do, states the user can't tell apart (loading vs empty vs failed), destructive actions without confirmation or undo, and code whose correctness depends on knowledge nothing in the code or docs records.
+10. **New tables and data stores.** Every new database table needs a justification. So does every new Redis key pattern or data structure. Don't take them as given. For each one, work out what it stores, who writes and reads it, and why existing storage can't hold it. Check these alternatives in order:
+    - columns on an existing table, or a JSON column on one;
+    - an existing join, polymorphic or history table;
+    - deriving the value with a query, scope or view instead of storing it;
+    - an enum or constant instead of a lookup table;
+    - an existing cache or Redis structure;
+    - not storing it until a second use case needs it.
+
+    A separate table is justified by a distinct lifecycle or ownership, a many-to-many relationship, write volume or locking that would hurt the existing table, different retention or size, or different access control. Report the table as a finding unless one of those reasons shows in the code, the PR or the ticket. Name the concrete alternative, for example "add `review_status` to `submissions`". In a stacked series, count the tables the whole stack adds, and flag tables a later PR makes redundant. For Redis, also check that keys expire and that Redis isn't the only copy of data that must survive a flush.
 
 ## Verify before reporting
 
 - Every correctness, performance or test-gap finding needs a concrete failure scenario: the input or state, and the wrong result. If you can't write one, it is a style note or nothing.
-- Every quality finding (areas 2–5, 7–9) needs a concrete cost instead: what a reader misreads, what a future change breaks, what a user is confused or worried by, or which written convention or ADR it contradicts. "I'd write it differently" is not a cost.
+- Every quality finding (areas 2–5, 7–10) needs a concrete cost instead: what a reader misreads, what a future change breaks, what a user is confused or worried by, or which written convention or ADR it contradicts. "I'd write it differently" is not a cost.
 - Confirm claims by reading the code, not by inference from names. When cheap, prove it: run a snippet, a test, or a query.
 - Say when an issue is latent (it can't happen with today's data or callers but will when X changes), and still report it if X is plausible.
 - Drop findings that a later part of the change or the stack already handles, and say you checked.
@@ -49,7 +58,7 @@ Unless the user names other focus areas, cover all of these:
 Rank each finding:
 
 - **High**: wrong results, data loss, security exposure, or a crash on a realistic path.
-- **Medium**: wrong behavior on an edge case users can reach, a misleading comment that will cause a future bug, a contradicted ADR, a user-facing flow that fails silently or alarms the user, or new tests far out of proportion to a small change.
+- **Medium**: wrong behavior on an edge case users can reach, a misleading comment that will cause a future bug, a contradicted ADR, a user-facing flow that fails silently or alarms the user, new tests far out of proportion to a small change, or a new table or data store with a workable simpler alternative.
 - **Low**: latent issues, redundancy, minor inefficiency, misplaced code, non-idiomatic or unclear code, loose types, low-signal prose, ticket IDs, and slow or overlapping tests.
 
 ## Presenting findings

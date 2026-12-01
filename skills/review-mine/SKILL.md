@@ -1,6 +1,6 @@
 ---
 name: review-mine
-description: Review my own code changes (uncommitted work and/or the commits on my current branch) for correctness, factoring, idiom and consistency, clarity and types, prose and comment quality, performance, test value, ADR and convention compliance, and maintainability, and list the findings so I can fix them locally. Use when I say "review my changes", "review my branch", "check my code before I push", or invoke /review-mine. Does not post anything to GitHub. To review someone else's PR, use review-pr.
+description: Review my own code changes (uncommitted work and/or the commits on my current branch) for correctness, factoring, idiom and consistency, clarity and types, prose and comment quality, performance, test value, ADR and convention compliance, maintainability, and whether new tables are needed, and list the findings so I can fix them locally. Use when I say "review my changes", "review my branch", "check my code before I push", or invoke /review-mine. Does not post anything to GitHub. To review someone else's PR, use review-pr.
 ---
 
 # Review my changes

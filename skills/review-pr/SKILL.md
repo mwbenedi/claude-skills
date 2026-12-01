@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review someone else's code changes on a pull request or branch for correctness, factoring, idiom and consistency, clarity and types, prose and comment quality, performance, test value, ADR and convention compliance, and maintainability, present the findings for me to choose from, and on my go-ahead post them as a GitHub review with comments on the affected lines. Use when I share a PR link or number, say "review this PR" or "review <branch>", or invoke /review-pr. For my own changes, use review-mine.
+description: Review someone else's code changes on a pull request or branch for correctness, factoring, idiom and consistency, clarity and types, prose and comment quality, performance, test value, ADR and convention compliance, maintainability, and whether new tables are needed. It opens with a summary of the linked Linear tickets and the change, presents the findings for me to choose from, and on my go-ahead posts them as a GitHub review with comments on the affected lines. Use when I share a PR link or number, say "review this PR" or "review <branch>", or invoke /review-pr. For my own changes, use review-mine.
 ---
 
 # Review a PR
@@ -14,8 +14,14 @@ First read `~/.claude/skills/_shared/review-method.md` and follow it for scope, 
 1. **Identify the PR.** Accept a URL, a number or a branch name. For a branch, find its PR with `gh pr list --head <branch>`. If there is no PR, review the branch against its base and tell me that posting needs a PR.
 2. **Fetch it without disturbing my working tree.** Run `gh pr view <n> --json title,body,baseRefName,headRefName,headRefOid,files`, then `git fetch origin <head> <base>` and diff `origin/<base>...origin/<head>`. Read files at the PR head with `git show origin/<head>:<path>`. Don't check out the branch.
 3. **Read the PR description.** It may say what is intentionally deferred, for example in a stacked series. Don't report work the author says lands later, but do ask about it if the deferral itself looks risky.
-4. **Review and verify** per the method. Also note existing review comments (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) so you don't repeat what someone already raised.
-5. **Present the findings** as the method describes, then stop and wait. Don't post anything in this phase.
+4. **Read the Linear tickets.** Find ticket IDs (like `ENG-123`) and Linear links in the PR title, body and branch name. Read each ticket with the Linear tools, including its description, comments and parent issue. The ticket is the source for what problem the change should solve, so judge the solution against it. If no ticket is linked, or the Linear tools aren't available or authorized, say so in the summary and work from the PR description.
+5. **Review and verify** per the method. Also note existing review comments (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) so you don't repeat what someone already raised.
+6. **Present a summary, then the findings.** Open with three short paragraphs of 3–4 sentences each:
+   - **Problem:** what the ticket says is wrong or missing, and who it affects.
+   - **Solution:** how the PR solves it. Then say whether a different approach would have been simpler or safer, and name it. Say plainly if the chosen approach is the right one.
+   - **Notable changes:** new database tables and columns, and new Redis keys or structures, each with what it's for. Then lines added and removed (`gh pr view --json additions,deletions,changedFiles`), split into code and tests (`git diff --numstat`), and the number of files changed.
+
+   For a stack of PRs, write the summary once for the whole stack and give each PR one line on its part. Then list the findings as the method describes, stop, and wait. Don't post anything in this phase.
 
 ## Phase 2: post (only after I say go)
 
